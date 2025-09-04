@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Andrea Medina - Fisioterapia Profesional</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #1e293b;
+            scroll-behavior: smooth;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #81b584 0%/* , #f7bfbe 100% */);
+            color: white;
+            text-align: center;
+            padding: 80px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M10 10 Q50 5 90 10 T90 90 Q50 95 10 90 Z" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
+            opacity: 0.1;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: bold;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header .subtitle {
+            font-size: 1.3em;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* Navigation - MODIFICADO: Color de botones cambiado a #f7bfbe */
+        .nav {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+        }
+     
+        .nav a {
+            text-decoration: none;
+            color: #f7bfbe; /* Color del texto cambiado a #f7bfbe */
+            font-weight: 500;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            border: 2px solid #f7bfbe; /* Borde añadido con el color #f7bfbe */
+        }
+
+        .nav a:hover {
+            background: #f7bfbe; /* Fondo en hover cambiado a #f7bfbe */
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Sections */
+        .section {
+            padding: 80px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section h2 {
+            font-size: 2.5em;
+            text-align: center;
+            margin-bottom: 50px;
+            color: #1e293b;
+            position: relative;
+        }
+
+        .section h2::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: #f7bfbe; /* Cambiado a color sólido #f7bfbe */
+            border-radius: 2px;
+        }
+
+        /* Quien Soy */
+        .about {
+            background: #f8fafc;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .profile-img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 25px;
+            overflow: hidden;
+            border: 4px solid #81b584;
+            box-shadow: 0 8px 25px rgba(14, 165, 233, 0.3);
+        }
+
+        .profile-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .about-text {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #475569;
+        }
+
+        .credential {
+            background: #f7bfbe; /* Cambiado a color sólido #f7bfbe */
+            color: white;
+            padding: 15px 25px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+
+        /* Servicios */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .service-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-left: 4px solid #f7bfbe;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .service-card:nth-child(even) {
+            border-left-color: #81b584;
+        }
+
+        .service-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #f7bfbe; /* Cambiado a color sólido #f7bfbe */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            color: white;
+            font-size: 24px;
+        }
+
+        .service-card h3 {
+            color: #1e293b;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .service-card p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        /* Ubicación */
+        .location {
+            background: #f8fafc;
+        }
+
+        .location-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: start;
+        }
+
+        .location-info {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .location-info h3 {
+            color: #1e293b;
+            font-size: 1.5em;
+            margin-bottom: 25px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            color: #475569;
+        }
+
+        .contact-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f7bfbe; /* Cambiado a color sólido #f7bfbe */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-size: 18px;
+        }
+
+        /* Estilos para el mapa */
+        .map-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            height: 400px;
+        }
+
+        #boxmap {
+            height: 100%;
+            width: 100%;
+            border-radius: 20px;
+            z-index: 10;
+        }
+
+        .map-btn {
+            display: inline-block;
+            background: #81b584; /* Cambiado a color sólido */
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .map-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(14, 165, 233, 0.4);
+        }
+
+        /* Footer */
+        .footer {
+            background: #1e293b;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.2em;
+            }
+
+            .nav ul {
+                gap: 20px;
+            }
+
+            .nav a {
+                padding: 8px 15px;
+                font-size: 14px;
+            }
+
+            .about-content,
+            .location-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .map-container {
+                height: 300px;
+            }
+        }
+
+        /* Animaciones */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section {
+            animation: fadeInUp 0.6s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">AM</div>
+            <h1>Andrea Medina</h1>
+            <p class="subtitle">Licenciada en Fisioterapia</p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <ul>
+            <li><a href="#about">Quien Soy</a></li>
+            <li><a href="#services">Servicios</a></li>
+            <li><a href="#location">Ubicación</a></li>
+        </ul>
+    </nav>
+
+    <!-- Quien Soy -->
+    <section id="about" class="section about">
+        <h2>Quien Soy</h2>
+        <div class="about-content">
+            <div class="profile-card">
+                <div class="profile-img">
+                    <img src="./FotoAndreaLinkedin.jpeg" alt="Andrea Medina - Fisioterapeuta">
+                </div>
+                <h3>Fernanda Andrea Medina González</h3>
+                <div class="credential">Licenciada en Fisioterapia</div>
+            </div>
+            <div class="about-text">
+                <p>Soy Fernanda Andrea Medina González, Licenciada en Fisioterapia graduada de la Universidad de Chihuahua. Mi pasión por ayudar a las personas a recuperar su bienestar físico y mejorar su calidad de vida me ha llevado a especializarme en el área de rehabilitación muscular.</p>
+                
+                <p>Actualmente me he desempeñado en el ámbito de rehabilitación muscular en gimnasios, donde he desarrollado una amplia experiencia trabajando con atletas y personas que buscan recuperarse de lesiones o mejorar su rendimiento físico.</p>
+                
+                <p>Mi enfoque está centrado en brindar tratamientos personalizados, utilizando técnicas modernas y basadas en evidencia científica para garantizar los mejores resultados para mis pacientes.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Servicios -->
+    <section id="services" class="section">
+        <h2>Mis Servicios</h2>
+        <div class="services-grid">
+            <div class="service-card">
+                <div class="service-icon">💆</div>
+                <h3>Masaje Descontracturante</h3>
+                <p>Técnica especializada para aliviar contracturas musculares, reducir tensión y mejorar la flexibilidad muscular.</p>
+            </div>
+            
+            <div class="service-card">
+                <div class="service-icon">🏃</div>
+                <h3>Descargas Musculares</h3>
+                <p>Tratamiento enfocado en la liberación de tensión muscular acumulada, ideal para deportistas y personas activas.</p>
+            </div>
+            
+            <div class="service-card">
+                <div class="service-icon">🌿</div>
+                <h3>Masajes Relajantes</h3>
+                <p>Terapia de relajación que reduces el estrés, mejora la circulación y promueve el bienestar general.</p>
+            </div>
+            
+            <div class="service-card">
+                <div class="service-icon">🏥</div>
+                <h3>Aplicación de Kinesiotape</h3>
+                <p>Vendaje neuromuscular que proporciona soporte, reduce el dolor y facilita el proceso de recuperación.</p>
+            </div>
+            
+            <div class="service-card">
+                <div class="service-icon">⚡</div>
+                <h3>Electroterapia</h3>
+                <p>Tratamiento con corrientes eléctricas para aliviar dolor, reducir inflamación y acelerar la recuperación.</p>
+            </div>
+            
+            <div class="service-card">
+                <div class="service-icon">📊</div>
+                <h3>Asesoría Biomecánica</h3>
+                <p>Análisis del movimiento corporal para optimizar el rendimiento y prevenir lesiones futuras.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ubicación -->
+    <section id="location" class="section location">
+        <h2>Ubicación y Contacto</h2>
+        <div class="location-content">
+            <div class="location-info">
+                <h3>Información de Contacto</h3>
+                
+                <div class="contact-item">
+                    <div class="contact-icon">📍</div>
+                    <div>
+                        <strong>Ubicación:</strong><br>
+                        Chihuahua, Chihuahua, México
+                    </div>
+                </div>
+                
+                <div class="contact-item">
+                    <div class="contact-icon">📱</div>
+                    <div>
+                        <strong>Teléfono:</strong><br>
+                        614 223 8065
+                    </div>
+                </div>
+                
+                <div class="contact-item">
+                    <div class="contact-icon">📧</div>
+                    <div>
+                        <strong>Email:</strong><br>
+                        lftandreamedina@gmail.com
+                    </div>
+                </div>
+                
+                <div class="contact-item">
+                    <div class="contact-icon">🕐</div>
+                    <div>
+                        <strong>Horarios:</strong><br>
+                        Citas disponibles por contacto previo
+                    </div>
+                </div>
+                
+                <a href="https://maps.app.goo.gl/NeYSaEe6kp2NcasWA" target="_blank" class="map-btn">Abrir en Google Maps</a>
+            </div>
+            
+            <div class="map-container">
+                <div id="boxmap"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 Andrea Medina - Fisioterapia Profesional. Todos los derechos reservados.</p>
+        <p>Cuidando tu bienestar con profesionalismo y dedicación</p>
+    </footer>
+
+    <!-- Scripts para Boxmaps -->
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        // Smooth scrolling para la navegación
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Efecto de resaltado en el menú según la sección visible
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('.section');
+            const navLinks = document.querySelectorAll('.nav a');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (scrollY >= sectionTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.style.background = '';
+                link.style.color = '';
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.style.background = '#f7bfbe'; /* Cambiado a #f7bfbe */
+                    link.style.color = 'white';
+                }
+            });
+        });
+
+        // Inicializar Boxmaps con Leaflet
+        function initBoxMap() {
+            // Coordenadas de Chihuahua, México (puedes ajustarlas según tu ubicación exacta)
+            const chihuahuaCoords = [28.6533339, -106.1082918];
+            
+            // Crear el mapa
+            const map = L.map('boxmap').setView(chihuahuaCoords, 15);
+            
+            // Añadir capa de tiles de OpenStreetMap (puedes cambiarla por otro proveedor)
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 18
+            }).addTo(map);
+            
+            // Añadir marcador personalizado
+            const customIcon = L.icon({
+                iconUrl: 'data:image/svg+xml;base64,' + btoa(`
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" width="30" height="40">
+                        <path fill="#f7bfbe" d="M172.268 501.67C26.97 291.031 0 269.413 0 192 0 85.961 85.961 0 192 0s192 85.961 192 192c0 77.413-26.97 99.031-172.268 309.67-9.535 13.774-29.93 13.773-39.464 0z"/>
+                        <circle cx="192" cy="192" r="80" fill="white"/>
+                    </svg>
+                `),
+                iconSize: [30, 40],
+                iconAnchor: [15, 40],
+                popupAnchor: [0, -40]
+            });
+            
+            // Añadir marcador al mapa
+            L.marker(chihuahuaCoords, {icon: customIcon})
+                .addTo(map)
+                .bindPopup('<strong>Andrea Medina</strong><br>Fisioterapia Profesional')
+                .openPopup();
+        }
+
+        // Inicializar el mapa cuando la página esté cargada
+        window.onload = initBoxMap;
+    </script>
+</body>
+</html>
